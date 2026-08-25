@@ -54,8 +54,8 @@ void init_system_clock() {
     RCC_CFGR &= ~(0x7 << PPRE2); // (0b111) -> 0b1110000000000000 -> 0x000
 
     //(0b1000 << HPRE)  //AHB divider:  100MHz / 1 = 100 MHz
-    RCC_CFGR |= (0b101 << PPRE1)  |                //APB1 divider: /4 <= 45 MHz
-                (0b100 << PPRE2);                 //APB2 divider: /2 <= 90 MHz
+    RCC_CFGR |= (0b101 << PPRE1)  |                //APB1 divider: /4 = 25 <= 45 MHz
+                (0b100 << PPRE2);                 //APB2 divider: /2 = 50 <= 90 MHz
 
     // GPIOA_ODR |= (1 << ODR5);
                
@@ -107,8 +107,9 @@ void delay(uint32_t ms) {
 }
 
 void pwm() {
-    // Enable Tim3 Clock
+    // Enable Tim3 
     RCC_APB1ENR |= (1 << TIM3EN);
+
 
     // Set PA6 to Alternate function mode: 10. AF Code is AF2
     GPIOA_MODER = (GPIOA_MODER | (1 << MODER6_1)) & ~(1 << MODER6_0);
@@ -118,15 +119,15 @@ void pwm() {
 
     // Set PSC such that 100 KHz (0.1 MHz) is frequency of timer3
     // counter clock frequency CK_CNT = fck_psc / (PSC[15:0] + 1)
-    // APB1 recieves a frequency of 45 MHz
+    // APB1 recieves a frequency of 25 MHz
     // Set PSC to 449 MHz
-    TIM3_PSC = 449; // Period = 1 / f = 1 / 0.1MHz = 10 us 
+    TIM3_PSC = 249; // Period = 1 / f = 1 / 0.1MHz = 10 us 
 
     // Set max counter value
     TIM3_ARR = 255;
 
     // Set duty cycle (the value to be compared to the counter), using CCR1
-    TIM3_CCR1 = TIM3_ARR * 0.75; // 75% duty cycle
+    TIM3_CCR1 = (TIM3_ARR * 3) / 4; // 75% duty cycle
 
     // Configure output compare mode to PWM for channel 1
     TIM3_CCMR1 |= (0b110 << OC1M);
@@ -134,9 +135,22 @@ void pwm() {
     // Set preloaded bit, so CCR1 preload value gets preloaded at each update event
     TIM3_CCMR1 |= (1 << OC1PE);
 
-    //
+    // Enable capture mode so counter value can be captured/ compared in the input pin
+    TIM3_CCER |= (1 << CC1E);
 
-    
+    // Reset timer
+    TIM3_CNT = 0;
+
+    // Reinitialize the counters and update the register
+    TIM3_EGR = 1;
+
+    // Enable the counter
+    TIM3_CR1 = 1;
+
+
+
+  
+
 
 }
 
@@ -147,10 +161,14 @@ int main() {
     init_system_clock();
 
     // Set timer
-    init_timer();
+    //init_timer();
+
+    // Set pwm
+    pwm();
 
     // Enable GPIOA clock by setting its bit to 1
     RCC_AHB1ENR |= (1 << GPIOAEN);
+    
 
     // Set PA5 to general purpose output 0x00000400  (01)
     // 1: 0001
@@ -169,25 +187,45 @@ int main() {
     GPIOA_PUPDR &= ~((1 << PUPDR5_0) | (1 << PUPDR5_1));
 
 
-    // Loop for blinking LED 
-    while (1) {
-        // Set pin
-        GPIOA_ODR |= (1 << ODR5);
+    // while (1)
+    // {
+    //     if (TIM3_CR1 & 1)
+    //         GPIOA_ODR |= (1 << 5);
+    //     else
+    //         GPIOA_ODR &= ~(1 << 5);
+    // }
 
-        delay(1000); // delay by 1 second
-
-        // Reset pin
-        GPIOA_ODR &= ~(1 << ODR5);
-
-        delay(1000); //delay by 1 second
-
-        // for (uint32_t i = 0; i < 0xFFFFF; i++) {
-        //     // Delay for a while
-        //     asm("");
-        // }
-
-
+    while (1)
+    {
+        if (TIM3_CNT >= 128)
+            GPIOA_ODR |= (1 << 5);
+        else
+            GPIOA_ODR &= ~(1 << 5);
     }
+
+
+    // //Loop for blinking LED 
+    // while (1) {
+    //     // Set pin
+    //     GPIOA_ODR |= (1 << ODR5);
+
+    //     delay(1000); // delay by 1 second
+        
+
+    //     // Reset pin
+    //     GPIOA_ODR &= ~(1 << ODR5);
+
+    //     delay(1000); //delay by 1 second
+
+    //     // for (uint32_t i = 0; i < 0xFFFFF; i++) {
+    //     //     // Delay for a while
+    //     //     asm("");
+    //     // }
+
+
+    // }
+
+    
 
     return 0;
 }

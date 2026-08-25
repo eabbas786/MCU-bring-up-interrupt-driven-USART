@@ -339,11 +339,13 @@
 #define TIM3_CR1 _REG_PTR32(TIM3 + 0x0)
 #define TIM3_SR _REG_PTR32(TIM3 + 0x10)
 #define TIM3_SR_UIF 0 
+#define TIM3_EGR _REG_PTR32(TIM3 + 0x14)
 #define TIM3_CCMR1 _REG_PTR32(TIM3 + 0x18)
+#define UG 0
 #define OC1PE 3
 #define OC1M 4
 #define TIM3_CCER _REG_PTR32(TIM3 + 0x20)
-#define CC3E 8
+#define CC1E 0
 #define TIM3_CNT _REG_PTR32(TIM3 + 0x24)
 #define TIM3_PSC _REG_PTR32(TIM3 + 0x28)
 #define TIM3_ARR _REG_PTR32(TIM3 + 0x2c)
