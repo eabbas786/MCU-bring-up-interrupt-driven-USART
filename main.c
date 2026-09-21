@@ -76,7 +76,7 @@ void init_timer() {
     // counter clock frequency CK_CNT = fck_psc / (PSC[15:0] + 1)
     // APB1 recieves a frequency of 45 MHz
     // Set PSC to 44 MHz
-    TIM2_PSC = 44; // Period = 1 / f = 1 / 1MHz = 1 so timer increments every micro second
+    TIM2_PSC = 24; // Period = 1 / f = 1 / 1MHz = 1 so timer increments every micro second
 
     // Modify ARR so counter counts from 1-1000 so timer increments every 1 ms
     TIM2_ARR = 999;
@@ -147,11 +147,35 @@ void pwm() {
     // Enable the counter
     TIM3_CR1 = 1;
 
+}
+
+void init_usart2() {
+
+    // Enable USART2 clock
+    RCC_APB1ENR |= (1 << USART2EN);
+
+    // Set PA2 and PA3 to alternate function mode
+    GPIOA_MODER = (GPIOA_MODER | (1 << MODER2_1)) & ~(1 << MODER2_0);
+    GPIOA_MODER = (GPIOA_MODER | (1 << MODER3_1)) & ~(1 << MODER3_0);
 
 
-  
+    // Select USART_TX for PA2 and USART_RX for PA3 (AF7)
+    GPIOA_AFRL |= (0b0111 << AFRL2);
+    GPIOA_AFRL |= (0b0111 << AFRL3);
 
+    // Use default 16 bit oversampling rate 
+    // BRR = (APB1 freq) / baudrate
+    // 25 MHz / 9600
+    USART2_BRR = 2604;
 
+    // Enable transmitter, receievr, and USART
+    USART2_CR1 |= (1 << TE) | (1 << RE) | (1 << UE);
+
+}
+
+void send_usart2(int8_t data) {
+    // Wait until previous transmission has been completed
+    while(!((USART2_SR) & (1 << TC)));
 }
 
 
@@ -161,7 +185,7 @@ int main() {
     init_system_clock();
 
     // Set timer
-    //init_timer();
+    init_timer();
 
     // Set pwm
     pwm();
@@ -195,35 +219,35 @@ int main() {
     //         GPIOA_ODR &= ~(1 << 5);
     // }
 
-    while (1)
-    {
-        if (TIM3_CNT >= 128)
-            GPIOA_ODR |= (1 << 5);
-        else
-            GPIOA_ODR &= ~(1 << 5);
-    }
+    // while (1)
+    // {
+    //     if (TIM3_CNT >= 128)
+    //         GPIOA_ODR |= (1 << 5);
+    //     else
+    //         GPIOA_ODR &= ~(1 << 5);
+    // }
 
 
-    // //Loop for blinking LED 
-    // while (1) {
-    //     // Set pin
-    //     GPIOA_ODR |= (1 << ODR5);
+    //Loop for blinking LED 
+    while (1) {
+        // Set pin
+        GPIOA_ODR |= (1 << ODR5);
 
-    //     delay(1000); // delay by 1 second
+        delay(1000); // delay by 1 second
         
 
-    //     // Reset pin
-    //     GPIOA_ODR &= ~(1 << ODR5);
+        // Reset pin
+        GPIOA_ODR &= ~(1 << ODR5);
 
-    //     delay(1000); //delay by 1 second
+        delay(1000); //delay by 1 second
 
-    //     // for (uint32_t i = 0; i < 0xFFFFF; i++) {
-    //     //     // Delay for a while
-    //     //     asm("");
-    //     // }
+        // for (uint32_t i = 0; i < 0xFFFFF; i++) {
+        //     // Delay for a while
+        //     asm("");
+        // }
 
 
-    // }
+    }
 
     
 

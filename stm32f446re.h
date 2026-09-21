@@ -319,7 +319,7 @@
 #define GPIOA_BSSR _REG_PTR32(GPIOA + 0x18)
 #define GPIOA_LCKR _REG_PTR32(GPIOA + 0x1c)
 #define GPIOA_AFRL _REG_PTR32(GPIOA + 0x20)
-#define GPIO_AFRH _REG_PTR32(GPIOA + 0x24)
+#define GPIOA_AFRH _REG_PTR32(GPIOA + 0x24)
 
 
 
@@ -350,6 +350,19 @@
 #define TIM3_PSC _REG_PTR32(TIM3 + 0x28)
 #define TIM3_ARR _REG_PTR32(TIM3 + 0x2c)
 #define TIM3_CCR1 _REG_PTR32(TIM3 + 0x34)
+
+
+// USART2 definitions
+#define USART2 (APB1 + 0x4400)
+#define USART2_BRR _REG_PTR32(USART2 + 0x08)
+#define USART2_CR1 _REG_PTR32(USART2 + 0x0C)
+#define UE 13
+#define TE 3
+#define RE 2
+#define USART2_SR _REG_PTR32(USART2 + 0x00)
+#define TC 6
+#define RXNE 5
+
 
 
 
