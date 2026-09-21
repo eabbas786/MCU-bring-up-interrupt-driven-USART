@@ -171,11 +171,29 @@ void init_usart2() {
     // Enable transmitter, receievr, and USART
     USART2_CR1 |= (1 << TE) | (1 << RE) | (1 << UE);
 
-}
+} 
 
-void send_usart2(int8_t data) {
+void send_usart2(uint8_t data) {
     // Wait until previous transmission has been completed
     while(!((USART2_SR) & (1 << TC)));
+
+    USART2_DR = data; // Write data to be transmitted to DR
+
+}
+
+void send_buf_usart2(uint8_t len, char* buf) {
+    for (int i = 0; i < len; i++) {
+        // Type cast data to unint8
+        while (len-- > 0) send_usart2(*(uint8_t*) buf++);
+    }
+}
+
+
+uint8_t recv_usart2() {
+    // Wait until read register is not empty
+    while (!(USART2_SR & (1 << RXNE))); 
+
+    return USART2_DR;
 }
 
 
@@ -187,8 +205,11 @@ int main() {
     // Set timer
     init_timer();
 
+    // Initialize usart2
+    init_usart2();
+
     // Set pwm
-    pwm();
+    //pwm();
 
     // Enable GPIOA clock by setting its bit to 1
     RCC_AHB1ENR |= (1 << GPIOAEN);
@@ -233,6 +254,9 @@ int main() {
         // Set pin
         GPIOA_ODR |= (1 << ODR5);
 
+        uint8_t data = recv_usart2();
+        send_usart2(data);
+
         delay(1000); // delay by 1 second
         
 
@@ -240,6 +264,8 @@ int main() {
         GPIOA_ODR &= ~(1 << ODR5);
 
         delay(1000); //delay by 1 second
+
+
 
         // for (uint32_t i = 0; i < 0xFFFFF; i++) {
         //     // Delay for a while

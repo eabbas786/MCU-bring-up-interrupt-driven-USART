@@ -362,7 +362,7 @@
 #define USART2_SR _REG_PTR32(USART2 + 0x00)
 #define TC 6
 #define RXNE 5
-
+#define USART2_DR _REG_PTR32(USART2 + 0x04)
 
 
 
