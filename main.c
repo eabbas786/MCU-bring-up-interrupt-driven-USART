@@ -74,8 +74,8 @@ void init_timer() {
 
     // Set PSC such that 1MHz is frequency of timer2
     // counter clock frequency CK_CNT = fck_psc / (PSC[15:0] + 1)
-    // APB1 recieves a frequency of 45 MHz
-    // Set PSC to 44 MHz
+    // APB1 recieves a frequency of 25 MHz
+    // Set PSC to 24 MHz
     TIM2_PSC = 24; // Period = 1 / f = 1 / 1MHz = 1 so timer increments every micro second
 
     // Modify ARR so counter counts from 1-1000 so timer increments every 1 ms
@@ -120,7 +120,7 @@ void pwm() {
     // Set PSC such that 100 KHz (0.1 MHz) is frequency of timer3
     // counter clock frequency CK_CNT = fck_psc / (PSC[15:0] + 1)
     // APB1 recieves a frequency of 25 MHz
-    // Set PSC to 449 MHz
+    // Set PSC to 249 MHz
     TIM3_PSC = 249; // Period = 1 / f = 1 / 0.1MHz = 10 us 
 
     // Set max counter value
@@ -154,7 +154,7 @@ void init_usart2() {
     // Enable USART2 clock
     RCC_APB1ENR |= (1 << USART2EN);
 
-    // Set PA2 and PA3 to alternate function mode
+    // Set PA2 and PA3 to alternate function mode (10)
     GPIOA_MODER = (GPIOA_MODER | (1 << MODER2_1)) & ~(1 << MODER2_0);
     GPIOA_MODER = (GPIOA_MODER | (1 << MODER3_1)) & ~(1 << MODER3_0);
 
@@ -175,7 +175,7 @@ void init_usart2() {
 
 void send_usart2(uint8_t data) {
     // Wait until previous transmission has been completed
-    while(!((USART2_SR) & (1 << TC)));
+    while(!((USART2_SR) & (1 << TXE)));
 
     USART2_DR = data; // Write data to be transmitted to DR
 
@@ -184,8 +184,10 @@ void send_usart2(uint8_t data) {
 void send_buf_usart2(uint8_t len, char* buf) {
     for (int i = 0; i < len; i++) {
         // Type cast data to unint8
-        while (len-- > 0) send_usart2(*(uint8_t*) buf++);
+        send_usart2(*(uint8_t*) buf++);
     }
+
+    //while (len-- > 0) 
 }
 
 
@@ -202,6 +204,10 @@ int main() {
     // Change the system clock
     init_system_clock();
 
+    // Enable GPIOA clock by setting its bit to 1
+    RCC_AHB1ENR |= (1 << GPIOAEN);
+    
+
     // Set timer
     init_timer();
 
@@ -211,9 +217,7 @@ int main() {
     // Set pwm
     //pwm();
 
-    // Enable GPIOA clock by setting its bit to 1
-    RCC_AHB1ENR |= (1 << GPIOAEN);
-    
+
 
     // Set PA5 to general purpose output 0x00000400  (01)
     // 1: 0001
@@ -254,8 +258,13 @@ int main() {
         // Set pin
         GPIOA_ODR |= (1 << ODR5);
 
-        uint8_t data = recv_usart2();
-        send_usart2(data);
+        recv_usart2();
+        // uint8_t data = 'A';
+        //send_usart2(data);
+
+        char buff[] = "Hello Elsa! ";
+        uint8_t len = 13;
+        send_buf_usart2(len, buff);
 
         delay(1000); // delay by 1 second
         
