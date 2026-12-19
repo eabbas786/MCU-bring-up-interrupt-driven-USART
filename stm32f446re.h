@@ -19,6 +19,8 @@
 
 #define Flash_Interface 0x40023C00
 
+#define Cortex_M4_Internal 0xE0000000
+
 
 //Flash_ACR for configuring number of wait states
 #define Flash_ACR _REG_PTR32(Flash_Interface + 0x00)
@@ -363,7 +365,22 @@
 #define TXE 7
 #define TC 6
 #define RXNE 5
+#define ORE 3
+#define USART2_RXNEIE 5
 #define USART2_DR _REG_PTR32(USART2 + 0x04)
+
+
+// Interrupts
+#define NVIC (Cortex_M4_Internal + 0xE100)
+#define NVIC_ISER0 _REG_PTR32(NVIC + 0)
+#define NVIC_ISER1 _REG_PTR32(NVIC + 0x04)  // For interrupts 32 to 63 (USART2 bit 6)
+#define NVIC_ISER2 _REG_PTR32(NVIC + 0x08)
+#define NVIC_ISER3 _REG_PTR32(NVIC + 0x0C)
+
+
+
+#define IRQ_USART2 6        // Interrupt 38 so bit 6 of NVIC_ISER1
+
 
 
 

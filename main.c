@@ -168,7 +168,15 @@ void init_usart2() {
     // 25 MHz / 9600
     USART2_BRR = 2604;
 
-    // Enable transmitter, receievr, and USART
+
+    // USART2 Interrupt Logic
+    // Enable USART2 Interrupts in NVIC
+    NVIC_ISER1 |= (1 << IRQ_USART2);
+
+    // Enable RXNE Interrupt for USART
+    USART2_CR1 |= (1 << USART2_RXNEIE);
+
+    // Enable transmitter, receiever, and USART
     USART2_CR1 |= (1 << TE) | (1 << RE) | (1 << UE);
 
 } 
@@ -198,6 +206,22 @@ uint8_t recv_usart2() {
     return USART2_DR;
 }
 
+void usart2_handler() {
+    if (USART2_SR & ((1 << ORE) | (1 << RXNE))) {
+        // Interrupt enabled
+        // Read data
+        uint8_t data = USART2_DR;
+
+        // Send message 
+        char string[] = "You entered: ";
+        send_buf_usart2(sizeof(string) / sizeof(string[0]), string);
+
+        send_usart2(data);
+
+        send_usart2('\r');
+        send_usart2('\n');
+    }
+}
 
 int main() {
 
@@ -206,6 +230,7 @@ int main() {
 
     // Enable GPIOA clock by setting its bit to 1
     RCC_AHB1ENR |= (1 << GPIOAEN);
+    
     
 
     // Set timer
@@ -258,13 +283,13 @@ int main() {
         // Set pin
         GPIOA_ODR |= (1 << ODR5);
 
-        recv_usart2();
-        // uint8_t data = 'A';
-        //send_usart2(data);
+        // recv_usart2();
+        // // uint8_t data = 'A';
+        // //send_usart2(data);
 
-        char buff[] = "Hello Elsa! ";
-        uint8_t len = 13;
-        send_buf_usart2(len, buff);
+        // char buff[] = "Hello Elsa! ";
+        // uint8_t len = 13;
+        // send_buf_usart2(len, buff);
 
         delay(1000); // delay by 1 second
         
